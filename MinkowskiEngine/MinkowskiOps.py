@@ -308,12 +308,13 @@ def to_sparse(x: torch.Tensor, format: str = None, coordinates=None, device=None
     reduced_x = torch.abs(x).sum(ch_dim)
     bcoords = torch.where(reduced_x != 0)
     stacked_bcoords = torch.stack(bcoords, dim=1).int()
-    indexing = [f"bcoords[{i}]" for i in range(len(bcoords))]
-    indexing.insert(ch_dim, ":")
+    index_tuple = tuple(
+        bcoords[i] if i != ch_dim else slice(None) for i in range(x.ndim)
+    )
     features = torch.zeros(
         (len(stacked_bcoords), x.size(ch_dim)), dtype=x.dtype, device=x.device
     )
-    exec("features[:] = x[" + ", ".join(indexing) + "]")
+    features[:] = x[index_tuple]
     return SparseTensor(features=features, coordinates=stacked_bcoords, device=device)
 
 

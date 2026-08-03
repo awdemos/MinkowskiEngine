@@ -547,11 +547,8 @@ class SparseTensor(Tensor):
 
         tcoords = coords.t().long()
         batch_indices = batch_indices.long()
-        exec(
-            "dense_F[batch_indices, :, "
-            + ", ".join([f"tcoords[{i}]" for i in range(len(tcoords))])
-            + "] = self.F"
-        )
+        index_tuple = (batch_indices, slice(None)) + tuple(tcoords)
+        dense_F[index_tuple] = self.F
 
         tensor_stride = torch.IntTensor(self.tensor_stride)
         return dense_F, min_coordinate, tensor_stride
